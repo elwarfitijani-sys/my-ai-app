@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#075e54">
+  <title>ونسة — دردشة ولعب</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --green: #075e54;
+      --accent: #25d366;
+      --ink: #17212b;
+      --muted: #667781;
+      --surface: #fff;
+      --line: #e6eaed;
+      --bubble: #d9fdd3;
+      --shadow: 0 8px 26px rgb(22 46 58 / 12%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #dce8e7, #f1f3f4 54%, #d8e6e1);
+      color: var(--ink);
+      font-family: Tahoma, Arial, sans-serif;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      width: min(100%, 980px);
+      height: min(820px, calc(100dvh - 32px));
+      min-height: 560px;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      overflow: hidden;
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .brandbar, .chat-header {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #f0f2f5;
+    }
+
+    .brandbar { justify-content: space-between; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: var(--green);
+      font-size: 21px;
+    }
+
+    h1, h2, p { margin: 0; }
+
+    .brand h1 { font-size: 19px; }
+
+    .brand p {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .icon-button {
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      font-size: 19px;
+    }
+
+    .icon-button:hover { background: #e4e8eb; }
+
+    .search-wrap { padding: 12px; }
+
+    .search {
+      width: 100%;
+      padding: 11px 14px;
+      border: 0;
+      outline: 0;
+      border-radius: 9px;
+      background: #f0f2f5;
+      color: var(--ink);
+    }
+
+    .contact {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      text-align: right;
+      border: 0;
+      border-top: 1px solid var(--line);
+      background: white;
+    }
+
+    .contact:hover,
+    .contact.active { background: #f0f2f5; }
+
+    .avatar {
+      position: relative;
+      flex: 0 0 48px;
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #d6e7dc;
+      font-size: 24px;
+    }
+
+    .online-dot {
+      position: absolute;
+      bottom: 1px;
+      left: 1px;
+      width: 12px;
+      height: 12px;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .contact-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .contact-name {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .contact-time,
+    .contact-preview {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .contact-preview {
+      margin-top: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chat {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header { background: #f0f2f5; }
+
+    .chat-person {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .chat-person h2 { font-size: 15px; }
+
+    .chat-person p {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .chat-actions {
+      display: flex;
+      gap: 3px;
+    }
+
+    .messages {
+      flex: 1;
+      overflow: auto;
+      padding: 24px clamp(14px, 5vw, 54px);
+      background-color: #efeae2;
+      background-image: radial-gradient(rgb(117 105 93 / 7%) .8px, transparent .8px);
+      background-size: 18px 18px;
+    }
+
+    .day-label {
+      width: fit-content;
+      margin: 0 auto 18px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 11px;
+      box-shadow: 0 1px 2px #0001;
+    }
+
+    .message {
+      width: fit-content;
+      max-width: min(82%, 440px);
+      margin: 8px 0;
+      padding: 10px 12px 7px;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 1px 1px #0002;
+      font-size: 14px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    .message.mine {
+      margin-right: auto;
+      background: var(--bubble);
+    }
+
+    .message-meta {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .message-meta .checks {
+      color: #53a6cf;
+      font-size: 13px;
+    }
+
+    .game-card {
+      width: min(100%, 300px);
+      margin: 12px 0 12px auto;
+      padding: 14px;
+      border: 1px solid #dfe5e7;
+      border-radius: 13px;
+      background: #fff;
+      box-shadow: 0 2px 6px #0000000c;
+    }
+
+    .game-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .score {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+    .game-status {
+      min-height: 22px;
+      margin-bottom: 9px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .board {
+      width: min(100%, 228px);
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .cell {
+      aspect-ratio: 1;
+      border: 0;
+      border-radius: 9px;
+      background: #f0f2f5;
+      color: var(--green);
+      font-size: 30px;
+      font-weight: 700;
+    }
+
+    .cell:hover:not(:disabled) { background: #e2eeea; }
+    .cell:disabled { cursor: default; }
+
+    .game-footer {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .small-button {
+      padding: 7px 12px;
+      border: 0;
+      border-radius: 7px;
+      background: #e8f5ee;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 14px;
+      background: #f0f2f5;
+    }
+
+    .composer input {
+      min-width: 0;
+      flex: 1;
+      padding: 12px 16px;
+      outline: none;
+      border: 0;
+      border-radius: 24px;
+      background: white;
+      color: var(--ink);
+    }
+
+    .send-button,
+    .play-button {
+      flex: 0 0 auto;
+      min-height: 42px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 22px;
+      color: white;
+      background: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .send-button {
+      width: 42px;
+      padding: 0;
+      font-size: 19px;
+    }
+
+    .play-button {
+      background: #e6f4eb;
+      color: var(--green);
+    }
+
+    .send-button:hover,
+    .play-button:hover { filter: brightness(.96); }
+
+    .hint {
+      padding: 0 16px 10px;
+      color: var(--muted);
+      background: #f0f2f5;
+      text-align: center;
+      font-size: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 50%;
+      bottom: 18px;
+      transform: translate(50%, 20px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 10px 16px;
+      border-radius: 24px;
+      background: #263238;
+      color: white;
+      font-size: 13px;
+      transition: .2s ease;
+    }
+
+    .toast.show {
+      transform: translate(50%, 0);
+      opacity: 1;
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding: 0;
+        background: white;
+      }
+
+      .app {
+        width: 100%;
+        height: 100dvh;
+        min-height: 0;
+        border-radius: 0;
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar { display: none; }
+
+      .chat-header {
+        min-height: 64px;
+        padding: 9px 12px;
+      }
+
+      .messages { padding: 17px 14px; }
+
+      .composer {
+        gap: 6px;
+        padding: 9px 8px;
+      }
+
+      .composer input { padding: 11px 13px; }
+
+      .play-button {
+        padding: 0 10px;
+        font-size: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app" aria-label="تطبيق ونسة للدردشة">
+    <aside class="sidebar" aria-label="قائمة المحادثات">
+      <header class="brandbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">و</div>
+          <div>
+            <h1>ونسة</h1>
+            <p>دردشتك، لعبتك، جمعتك</p>
+          </div>
+        </div>
+        <button class="icon-button" type="button" aria-label="محادثة جديدة">✎</button>
+      </header>
+
+      <div class="search-wrap">
+        <input class="search" type="search" placeholder="ابحث في المحادثات" aria-label="ابحث في المحادثات">
+      </div>
+
+      <button class="contact active" type="button">
+        <span class="avatar" aria-hidden="true">
+          🌼
+          <i class="online-dot"></i>
+        </span>
+        <span class="contact-info">
+          <span class="contact-name">
+            <span>ليلى</span>
+            <time class="contact-time">الآن</time>
+          </span>
+          <span class="contact-preview">يلا نلعب إكس أو؟ 🎮</span>
+        </span>
+      </button>
+    </aside>
+
+    <section class="chat" aria-label="المحادثة مع ليلى">
+      <header class="chat-header">
+        <button class="icon-button mobile-back" type="button" aria-label="العودة إلى المحادثات">‹</button>
+        <div class="avatar" aria-hidden="true">
+          🌼
+          <i class="online-dot"></i>
+        </div>
+        <div class="chat-person">
+          <h2>ليلى</h2>
+          <p>متصلة الآن</p>
+        </div>
+        <div class="chat-actions">
+          <button class="icon-button" type="button" aria-label="بحث في المحادثة">⌕</button>
+          <button class="icon-button" type="button" aria-label="خيارات المحادثة">⋮</button>
+        </div>
+      </header>
+
+      <div class="messages" id="messages" aria-live="polite" aria-label="الرسائل">
+        <div class="day-label">اليوم</div>
+
+        <div class="message">
+          أهلًا! كيف كان يومك؟ 😊
+          <div class="message-meta"><time>١٠:٣٢</time></div>
+        </div>
+
+        <div class="message mine">
+          كان جميل، شكرًا! شو رأيك نلعب إكس أو؟
+          <div class="message-meta">
+            <time>١٠:٣٣</time>
+            <span class="checks">✓✓</span>
+          </div>
+        </div>
+
+        <div class="message">
+          يلا نلعب إكس أو؟ 🎮
+          <div class="message-meta"><time>١٠:٣٤</time></div>
+        </div>
+
+        <div class="game-card" id="gameCard" aria-label="لعبة إكس أو">
+          <div class="game-title">
+            <span>⭕ إكس أو</span>
+            <span class="score" id="score">أنت ٠ — ليلى ٠</span>
+          </div>
+
+          <div class="game-status" id="gameStatus" aria-live="polite">
+            دورك! أنت X
+          </div>
+
+          <div class="board" id="board" role="group" aria-label="لوحة لعبة إكس أو"></div>
+
+          <div class="game-footer">
+            <button class="small-button" id="resetGame" type="button">جولة جديدة</button>
+          </div>
+        </div>
+      </div>
+
+      <form class="composer" id="messageForm" aria-label="إرسال رسالة">
+        <button class="icon-button" id="emojiButton" type="button" aria-label="إضافة إيموجي">☺</button>
+        <input id="messageInput" autocomplete="off" placeholder="اكتب رسالة..." aria-label="اكتب رسالة">
+        <button class="play-button" id="playButton" type="button">🎮 العب</button>
+        <button class="send-button" type="submit" aria-label="إرسال">➤</button>
+      </form>
+
+      <div class="hint">نسخة تجريبية محلية — لا يتم إرسال الرسائل عبر الإنترنت</div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const messages = document.getElementById('messages');
+      const form = document.getElementById('messageForm');
+      const input = document.getElementById('messageInput');
+      const boardElement = document.getElementById('board');
+      const statusElement = document.getElementById('gameStatus');
+      const scoreElement = document.getElementById('score');
+      const toast = document.getElementById('toast');
+
+      let board = Array(9).fill('');
+      let gameOver = false;
+      let scores = { x: 0, o: 0 };
+      let toastTimer;
+
+      const winLines = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+      ];
+
+      function timeNow() {
+        return new Intl.DateTimeFormat('ar', {
+          hour: '2-digit',
+          minute: '2-digit'
+        }).format(new Date());
+      }
+
+      function addMessage(text, mine = true) {
+        const bubble = document.createElement('div');
+        bubble.className = `message${mine ? ' mine' : ''}`;
+        bubble.append(document.createTextNode(text));
+
+        const meta = document.createElement('div');
+        meta.className = 'message-meta';
+
+        const time = document.createElement('time');
+        time.textContent = timeNow();
+        meta.append(time);
+
+        if (mine) {
+          const checks = document.createElement('span');
+          checks.className = 'checks';
+          checks.textContent = '✓✓';
+          meta.append(checks);
+        }
+
+        bubble.append(meta);
+        messages.append(bubble);
+        messages.scrollTop = messages.scrollHeight;
+      }
+
+      function updateScore() {
+        scoreElement.textContent =
+          `أنت ${new Intl.NumberFormat('ar').format(scores.x)} — ليلى ` +
+          new Intl.NumberFormat('ar').format(scores.o);
+      }
+
+      function drawBoard() {
+        boardElement.replaceChildren();
+
+        board.forEach((value, index) => {
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'cell';
+          cell.textContent = value;
+          cell.disabled = Boolean(value) || gameOver;
+          cell.setAttribute(
+            'aria-label',
+            value
+              ? `المربع ${index + 1}: ${value}`
+              : `المربع ${index + 1}: فارغ`
+          );
+          cell.addEventListener('click', () => playTurn(index));
+          boardElement.append(cell);
+        });
+      }
+
+      function getWinner() {
+        for (const [a, b, c] of winLines) {
+          if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+            return board[a];
+          }
+        }
+        return null;
+      }
+
+      function playTurn(index) {
+        if (gameOver || board[index]) return;
+
+        board[index] = 'X';
+        const winner = getWinner();
+
+        if (winner) {
+          gameOver = true;
+          scores.x++;
+          statusElement.textContent = 'مبروك! فزت بهذه الجولة 🎉';
+        } else if (board.every(Boolean)) {
+          gameOver = true;
+          statusElement.textContent = 'تعادل! جولة حلوة 🤝';
+        } else {
+          const empty = board
+            .map((value, position) => value ? -1 : position)
+            .filter(position => position !== -1);
+
+          const choice = empty[Math.floor(Math.random() * empty.length)];
+          board[choice] = 'O';
+
+          if (getWinner()) {
+            gameOver = true;
+            scores.o++;
+            statusElement.textContent = 'ليلى فازت هذه المرة. جرب مرة ثانية!';
+          } else if (board.every(Boolean)) {
+            gameOver = true;
+            statusElement.textContent = 'تعادل! جولة حلوة 🤝';
+          } else {
+            statusElement.textContent = 'دورك! أنت X';
+          }
+        }
+
+        updateScore();
+        drawBoard();
+      }
+
+      function resetGame() {
+        board = Array(9).fill('');
+        gameOver = false;
+        statusElement.textContent = 'دورك! أنت X';
+        drawBoard();
+      }
+
+      function showToast(text) {
+        toast.textContent = text;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+
+        const text = input.value.trim();
+        if (!text) return;
+
+        addMessage(text);
+        input.value = '';
+        input.focus();
+      });
+
+      document.getElementById('resetGame').addEventListener('click', resetGame);
+
+      document.getElementById('playButton').addEventListener('click', () => {
+        document.getElementById('gameCard').scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        });
+        showToast('اختار مربعًا لتبدأ اللعب!');
+      });
+
+      document.getElementById('emojiButton').addEventListener('click', () => {
+        input.value += '😊';
+        input.focus();
+      });
+
+      document.querySelector('.mobile-back').addEventListener('click', () => {
+        showToast('أنت في محادثة ليلى');
+      });
+
+      document.querySelector('.search').addEventListener('input', event => {
+        const contact = document.querySelector('.contact');
+        contact.hidden = !'ليلى'.includes(event.target.value.trim());
+      });
+
+      drawBoard();
+    })();
+  </script>
+</body>
+  </html>
